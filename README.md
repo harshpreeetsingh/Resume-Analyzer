@@ -27,6 +27,10 @@ streamlit run main.py
 
 Upload a text-based PDF smaller than 10 MB. Scanned PDFs need OCR first. Scores are comparison signals, not hiring predictions.
 
+## Security
+
+`.env` is intentionally ignored and must never be committed. If an API key has ever been committed, revoke it in the provider dashboard and create a replacement; deleting the file alone does not remove it from Git history.
+
 ## Stack
 
 Streamlit · pdfminer.six · Sentence Transformers · scikit-learn · Groq
