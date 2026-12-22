@@ -6,7 +6,6 @@ from groq import Groq                             # API to use LLM's
 import re                                         # To perform Regular Expression Functions
 from dotenv import load_dotenv                    # Loading API Key from .env file
 import os
-from html import escape
 
 
 # Load environment variables from .env
@@ -39,7 +38,9 @@ st.caption("A practical first pass for tailoring your resume to one specific rol
 # Function to extract text from PDF
 def extract_pdf_text(uploaded_file):
     try:
-        extracted_text = extract_text(uploaded_file)
+        extracted_text = extract_text(uploaded_file).strip()
+        if not extracted_text:
+            st.warning("This PDF has no selectable text. Try exporting it as a text-based PDF or run OCR first.")
         return extracted_text
     except Exception as e:
         st.error(f"Error extracting text from PDF: {str(e)}")
@@ -59,7 +60,7 @@ def calculate_similarity_bert(text1, text2):
     
     # Calculate cosine similarity without adding an extra list layer
     similarity = cosine_similarity(embeddings1, embeddings2)[0][0]
-    return similarity
+    return max(0.0, min(1.0, float(similarity)))
 
 
 def get_report(resume,job_desc):
@@ -128,11 +129,17 @@ if not st.session_state.form_submitted:
         if submitted:
 
             #  Allow only if Both Resume and Job Description are Submitted
-            if st.session_state.job_desc and resume_file:
+            if st.session_state.job_desc.strip() and resume_file:
+                if resume_file.size > 10 * 1024 * 1024:
+                    st.error("Please upload a PDF smaller than 10 MB.")
+                    st.stop()
                 st.info("Extracting Information")
 
                 st.session_state.resume = extract_pdf_text(resume_file)      # Calling the function to extract text from Resume
 
+                if not st.session_state.resume:
+                    st.error("I couldn't extract any text from that PDF.")
+                    st.stop()
                 st.session_state.form_submitted = True
                 st.rerun()                 # Refresh the page to close the form and give results
 
@@ -142,18 +149,24 @@ if not st.session_state.form_submitted:
 
 
 if st.session_state.form_submitted:
-    score_place = st.info("Generating Scores...")
+    score_place = st.empty()
+    score_place.info("Generating your analysis…")
 
-    # Call the function to get ATS Score
-    ats_score = calculate_similarity_bert(st.session_state.resume,st.session_state.job_desc)
+    try:
+        ats_score = calculate_similarity_bert(st.session_state.resume,st.session_state.job_desc)
+        report = get_report(st.session_state.resume,st.session_state.job_desc)
+    except Exception as error:
+        score_place.empty()
+        st.error(f"Analysis failed: {error}")
+        if st.button("Return to upload"):
+            st.session_state.form_submitted = False
+            st.rerun()
+        st.stop()
 
     col1,col2 = st.columns(2,border=True)
     with col1:
         st.write("Few ATS uses this score to shortlist candidates, Similarity Score:")
-        st.subheader(str(ats_score))
-
-    # Call the function to get the Analysis Report from LLM (Groq)
-    report = get_report(st.session_state.resume,st.session_state.job_desc)
+        st.subheader(f"{ats_score:.0%}")
 
     # Calculate the Average Score from the LLM Report
     report_scores = extract_scores(report)
@@ -163,7 +176,7 @@ if st.session_state.form_submitted:
     with col2:
         st.write("Total Average score according to our AI report:")
         st.subheader(f"{avg_score:.0%}" if avg_score is not None else "Not available")
-    score_place.success("Scores generated successfully!")
+    score_place.success("Analysis ready")
 
 
     st.subheader("AI Generated Analysis Report:")
