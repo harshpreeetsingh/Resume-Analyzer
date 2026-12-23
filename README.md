@@ -2,6 +2,12 @@
 
 A small Streamlit app that compares a resume with a job description and gives practical, role-specific feedback.
 
+![Example showing how to review a backend role](.github/demo.svg)
+
+Try a selectable-text PDF containing “Built a Python API with SQL” and a role asking for Python, SQL and Docker. Review whether the feedback separates missing evidence from missing experience. Only include skills you can demonstrate. Use fictional data when testing external feedback.
+
+[Project banner](.github/banner.png) · [Portfolio](https://harshpreeetsingh.github.io/Fieldwork/portfolio.html)
+
 ## What it does
 
 - Extracts selectable text from a PDF resume.
