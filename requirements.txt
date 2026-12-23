@@ -1,6 +1,6 @@
-streamlit
-pdfminer.six
-sentence-transformers
-scikit-learn
-groq
-python-dotenv
+streamlit==1.69.0
+pdfminer.six==20260107
+sentence-transformers==6.3.0
+scikit-learn==1.10.0
+groq==1.7.0
+python-dotenv==1.2.4

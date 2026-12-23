@@ -9,7 +9,7 @@ A small Streamlit app that compares a resume with a job description and gives pr
 - Generates strengths, gaps, and suggestions with Groq.
 - Lets you download the report and analyze another role.
 
-## Run locally
+## Run locally (tested with Python 3.12)
 
 ```bash
 git clone https://github.com/harshpreeetsingh/Resume-Analyzer.git
@@ -25,7 +25,7 @@ Create `.env` with `GROQ_API_KEY=your_key_here`, then run:
 streamlit run main.py
 ```
 
-Upload a text-based PDF smaller than 10 MB. Scanned PDFs need OCR first. Scores are comparison signals, not hiring predictions.
+Upload a text-based PDF smaller than 10 MB. Use up to 20 pages and 40,000 extracted characters. Scanned PDFs need OCR first. Confirm sharing before analysis. The extracted text and job description are sent to Groq. Reports stay in the current Streamlit session until reset. Use synthetic data for testing. Scores are comparison signals, not hiring predictions.
 
 ## Security
 
