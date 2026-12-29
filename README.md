@@ -40,3 +40,7 @@ Upload a text-based PDF smaller than 10 MB. Use up to 20 pages and 40,000 extrac
 ## Stack
 
 Streamlit · pdfminer.six · Sentence Transformers · scikit-learn · Groq
+
+## Community
+
+[Join the Discord](https://discord.gg/yzRuSd8bgT) for setup help, troubleshooting and ideas. Mention **Resume-Analyzer** in **#app-support**. Use GitHub Issues for reproducible bugs and report security concerns privately.
